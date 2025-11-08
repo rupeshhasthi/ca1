@@ -1,0 +1,29 @@
+---
+- name: Install Docker on Amazon Linux
+  hosts: all
+  become: yes
+  gather_facts: yes
+
+  tasks:
+    - name: Update all packages
+      yum:
+        name: "*"
+        state: latest
+
+    - name: Install Docker
+      yum:
+        name: docker
+        state: present
+
+    - name: Ensure Docker service is started and enabled
+      systemd:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Add ec2-user to docker group
+      user:
+        name: ec2-user
+        groups: docker
+        append: yes
+      when: ansible_facts['distribution'] == "Amazon"
